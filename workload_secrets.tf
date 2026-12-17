@@ -44,7 +44,7 @@ resource "aws_iam_role_policy" "secret_reader" {
 resource "aws_eks_pod_identity_association" "secret_reader" {
   count           = var.enable_workload_secrets && var.enable_eks ? 1 : 0
   cluster_name    = aws_eks_cluster.lab[0].name
-  namespace       = "verification"
+  namespace       = "external-secrets"
   service_account = "verification-secret-reader"
   role_arn        = aws_iam_role.secret_reader[0].arn
   depends_on      = [aws_eks_addon.pod_identity]
