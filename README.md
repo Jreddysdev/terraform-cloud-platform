@@ -10,3 +10,6 @@ Initial Terraform networking foundation. EKS, database and delivery integrations
 
 ## Safety
 Use terraform init, fmt -check, validate and plan before any apply. AWS resources can incur costs; no resources have been provisioned. Do not commit state or credentials.
+
+## Application integration
+The [Credit Verification Platform](https://github.com/Jreddysdev/credit-verification-platform) provides separate API and web container builds. This root exposes VPC and public/private subnet IDs and optional private ECR repositories, with immutable tags and scan on push. Set enable_application_registry=true only when reviewing an authorized deployment plan. CI runs formatting, initialization without remote backend and validation only; no credentials or apply. Private subnets currently lack outbound NAT or VPC endpoints. EKS, IAM roles, RDS, managed Kafka, ingress and secret delivery must be designed before deployment. No live infrastructure is claimed.
