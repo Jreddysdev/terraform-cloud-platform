@@ -2,44 +2,52 @@ terraform {
   required_version = ">= 1.6"
   required_providers {
     aws = {
-      source = "hashicorp/aws"
+      source  = "hashicorp/aws"
       version = "~> 5.0"
     }
   }
 }
+
 provider "aws" {
   region = var.region
 }
+
 variable "region" {
-  type = string
+  type    = string
   default = "us-east-1"
 }
+
 data "aws_availability_zones" "available" {
   state = "available"
 }
+
 resource "aws_vpc" "lab" {
-  cidr_block = "10.42.0.0/16"
-  enable_dns_support = true
+  cidr_block           = "10.42.0.0/16"
+  enable_dns_support   = true
   enable_dns_hostnames = true
-  tags = { Name = "portfolio-vpc" }
+  tags                 = { Name = "portfolio-vpc" }
 }
+
 resource "aws_subnet" "private" {
-  count = 2
-  vpc_id = aws_vpc.lab.id
-  cidr_block = cidrsubnet(aws_vpc.lab.cidr_block, 8, count.index)
+  count             = 2
+  vpc_id            = aws_vpc.lab.id
+  cidr_block        = cidrsubnet(aws_vpc.lab.cidr_block, 8, count.index)
   availability_zone = data.aws_availability_zones.available.names[count.index]
-  tags = { Name = "portfolio-private-${count.index}" }
+  tags              = { Name = "portfolio-private-${count.index}" }
 }
+
 resource "aws_subnet" "public" {
-  count = 2
-  vpc_id = aws_vpc.lab.id
-  cidr_block = cidrsubnet(aws_vpc.lab.cidr_block, 8, count.index + 10)
+  count             = 2
+  vpc_id            = aws_vpc.lab.id
+  cidr_block        = cidrsubnet(aws_vpc.lab.cidr_block, 8, count.index + 10)
   availability_zone = data.aws_availability_zones.available.names[count.index]
-  tags = { Name = "portfolio-public-${count.index}" }
+  tags              = { Name = "portfolio-public-${count.index}" }
 }
+
 resource "aws_internet_gateway" "lab" {
   vpc_id = aws_vpc.lab.id
 }
+
 resource "aws_route_table" "public" {
   vpc_id = aws_vpc.lab.id
   route {
@@ -47,11 +55,13 @@ resource "aws_route_table" "public" {
     gateway_id = aws_internet_gateway.lab.id
   }
 }
+
 resource "aws_route_table_association" "public" {
-  count = 2
-  subnet_id = aws_subnet.public[count.index].id
+  count          = 2
+  subnet_id      = aws_subnet.public[count.index].id
   route_table_id = aws_route_table.public.id
 }
+
 output "vpc_id" {
   value = aws_vpc.lab.id
 }
